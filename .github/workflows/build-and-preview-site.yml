@@ -4,6 +4,13 @@ on:
   pull_request_target:
     branches: [master]
     types: [opened, synchronize, reopened, closed]
+    paths:
+      - '!**'
+      - 'docs/**'
+      - 'Makefile'
+      - 'CNAME'
+      - '.github/workflows/build-and-deploy-site.yml'
+      - '.github/workflows/build-and-preview-site.yml'
 
 permissions:
   contents: write
@@ -156,7 +163,7 @@ jobs:
                 `If needed, push a new commit to this PR to generate a fresh preview.\n` +
                 `${marker}`;
 
-              const { data: comments } = await github.rest.issues.listComments({
+              const comments = await github.paginate(github.rest.issues.listComments, {
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: Number(prNumber),
