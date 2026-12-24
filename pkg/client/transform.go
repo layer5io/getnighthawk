@@ -134,7 +134,6 @@ func renderFortioDurationHistogram(stat *nighthawk_client.Statistic) *nighthawk_
 		// fortioStart = prevFortioEnd
 		// If this is the first entry, force the start and end time to be the same.
 		// This prevents it from starting at 0, making it disproportionally big in the UI.
-		i++
 		if i == 0 {
 			prevFortioEnd = value
 		}
@@ -160,7 +159,7 @@ func renderFortioDurationHistogram(stat *nighthawk_client.Statistic) *nighthawk_
 		fortioHistogram.Min = float64(stat.GetRawMin())
 	}
 
-	fortioHistogram.Sum = float64(stat.GetCount() * uint64(fortioHistogram.GetAvg()))
+	fortioHistogram.Sum = float64(stat.GetCount()) * fortioHistogram.GetAvg()
 
 	if max := stat.GetMax(); max != nil {
 		fortioHistogram.Max = max.AsDuration().Seconds()
