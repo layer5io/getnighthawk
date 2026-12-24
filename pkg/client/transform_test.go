@@ -1,6 +1,7 @@
 package nighthawk
 
 import (
+	"math"
 	"testing"
 	"time"
 
@@ -61,12 +62,20 @@ func TestRenderFortioDurationHistogram(t *testing.T) {
 			name: "no samples",
 			stat: &nighthawk_client.Statistic{},
 		},
+		{
+			name: "no samples with a NaN mean",
+			stat: &nighthawk_client.Statistic{
+				MeanType: &nighthawk_client.Statistic_RawMean{RawMean: math.NaN()},
+			},
+			wantSum: math.NaN(),
+		},
 	}
 	for _, tt := range tests {
-		tt := tt
 		t.Run(tt.name, func(t *testing.T) {
 			got := renderFortioDurationHistogram(tt.stat)
-			if got.GetSum() != tt.wantSum {
+			// NaN never equals itself, so it needs its own check.
+			bothNaN := math.IsNaN(got.GetSum()) && math.IsNaN(tt.wantSum)
+			if got.GetSum() != tt.wantSum && !bothNaN {
 				t.Errorf("Sum = %v, want %v", got.GetSum(), tt.wantSum)
 			}
 			if len(got.GetData()) != len(tt.wantStarts) {
